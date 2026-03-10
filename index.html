@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Clone - Full Stack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            scroll-behavior: smooth;
+        }
+
+        .spotify-card {
+            transition: all 0.3s ease;
+        }
+
+        .spotify-card:hover {
+            background-color: #282828;
+            transform: translateY(-4px);
+        }
+
+        /* Scrollbar stile Spotify */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #121212;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #5a5a5a;
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #888;
+        }
+    </style>
+</head>
+
+<body class="flex h-screen overflow-hidden font-sans text-white">
+
+    <aside class="w-64 bg-black p-6 flex flex-col gap-4 hidden lg:flex border-r border-white/10">
+        <h1 class="text-2xl font-bold mb-6 tracking-tight">Spotify Clone</h1>
+        <nav class="space-y-6">
+            <div class="space-y-3">
+                <button onclick="caricaTutto()"
+                    class="flex items-center gap-4 text-gray-400 hover:text-white font-bold transition w-full text-left">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+                    </svg>
+                    Home
+                </button>
+                <div class="flex items-center gap-4 text-gray-400 hover:text-white font-bold transition cursor-pointer">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                    </svg>
+                    Cerca
+                </div>
+            </div>
+
+            <div class="mt-10 bg-[#121212] p-5 rounded-xl border border-white/5">
+                <h3 class="font-bold mb-2 text-white">La tua libreria</h3>
+                <p class="text-sm text-gray-400 mb-4 text-pretty">Crea la tua prima playlist!</p>
+                <button
+                    class="bg-white text-black px-5 py-2 rounded-full font-bold text-sm hover:scale-105 transition">Crea
+                    playlist</button>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto bg-gradient-to-b from-[#1e1e1e] via-[#121212] to-[#121212]">
+
+        <header class="sticky top-0 bg-[#121212]/95 p-4 flex items-center justify-between z-50 backdrop-blur-md px-8">
+            <div class="flex-1 max-w-md">
+                <div class="relative group">
+                    <input type="text" id="mainSearch" placeholder="Cosa vuoi ascoltare?"
+                        class="w-full bg-[#242424] border-none rounded-full px-12 py-3 text-sm focus:ring-2 focus:ring-white outline-none transition-all placeholder-gray-500 text-white">
+                    <svg class="absolute left-4 top-3 w-5 h-5 text-gray-500 group-focus-within:text-white" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="flex items-center gap-8 ml-4">
+                <button class="text-gray-400 font-bold hover:text-white transition">Iscriviti</button>
+                <button
+                    class="bg-white text-black px-8 py-3 rounded-full font-bold hover:scale-105 transition shadow-lg">Accedi</button>
+            </div>
+        </header>
+
+        <section class="px-8 py-6 flex flex-wrap gap-3" id="genre-buttons">
+            <button onclick="caricaTutto()" data-genre="tutto" id="btn-tutto"
+                class="genre-btn bg-white text-black px-4 py-1.5 rounded-full text-sm font-bold shadow-md transition">Tutto</button>
+        </section>
+
+        <section class="px-8 py-4">
+            <h2 id="gridTitle" class="text-2xl font-bold mb-6">I tuoi album preferiti</h2>
+            <div id="content-grid"
+                class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6 pb-20">
+            </div>
+        </section>
+    </main>
+
+    <div id="preview-player"
+        class="hidden fixed bottom-0 left-0 right-0 bg-[#181818] border-t border-white/10 p-4 z-50">
+        <div class="max-w-4xl mx-auto flex items-center gap-4">
+            <div class="flex-1">
+                <p class="text-sm text-white font-medium" id="preview-title">-</p>
+                <p class="text-xs text-gray-400">Anteprima Deezer (30s)</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="w-32 h-1 bg-[#404040] rounded-full overflow-hidden">
+                    <div id="preview-progress" class="h-full bg-[#1ed760] transition-all" style="width: 0%"></div>
+                </div>
+                <span id="preview-time" class="text-xs text-gray-400 w-12">0:00</span>
+            </div>
+            <button onclick="fermaAnteprima()" class="text-gray-400 hover:text-white transition">✖</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin + "/api";
+        const grid = document.getElementById('content-grid');
+        const searchInput = document.getElementById('mainSearch');
+        const gridTitle = document.getElementById('gridTitle');
+        let audioElement = null;
+        let intervalloProgress = null;
+
+        // Recupera i generi unici dal database e crea i pulsanti
+        async function caricaGeneri() {
+            const container = document.getElementById('genre-buttons');
+            const btnTutto = document.getElementById('btn-tutto');
+
+            try {
+                const response = await fetch(`${API_URL}/generi`);
+                const generi = await response.json();
+
+                container.innerHTML = '';
+                container.appendChild(btnTutto);
+
+                generi.forEach(genere => {
+                    const btn = document.createElement('button');
+                    btn.innerText = genere;
+                    btn.setAttribute('data-genre', genere);
+                    btn.onclick = () => filtraGenere(genere);
+                    btn.className = "genre-btn bg-[#282828] text-white hover:bg-[#3e3e3e] px-4 py-1.5 rounded-full text-sm font-bold transition";
+                    container.appendChild(btn);
+                });
+            } catch (e) { console.error("Errore generi:", e); }
+        }
+
+        function aggiornaStatoPulsanti(genereSelezionato) {
+            document.querySelectorAll('.genre-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-genre') === genereSelezionato;
+                btn.className = isSelected
+                    ? "genre-btn bg-white text-black px-4 py-1.5 rounded-full text-sm font-bold shadow-md transition"
+                    : "genre-btn bg-[#282828] text-white hover:bg-[#3e3e3e] px-4 py-1.5 rounded-full text-sm font-bold transition";
+            });
+        }
+
+        async function caricaTutto() {
+            gridTitle.innerText = "I tuoi album preferiti";
+            aggiornaStatoPulsanti('tutto');
+            document.getElementById('genre-buttons').style.display = 'flex';
+            try {
+                const response = await fetch(`${API_URL}/search?q=`);
+                const data = await response.json();
+                renderizzaCards(data.album);
+            } catch (e) { console.error(e); }
+        }
+
+        async function filtraGenere(genere) {
+            gridTitle.innerText = `Genere: ${genere}`;
+            aggiornaStatoPulsanti(genere);
+            try {
+                const response = await fetch(`${API_URL}/search?q=${genere}`);
+                const data = await response.json();
+                renderizzaCards(data.album || []);
+            } catch (e) { renderizzaCards([]); }
+        }
+
+        searchInput.addEventListener('input', async (e) => {
+            const query = e.target.value;
+            gridTitle.innerText = query ? `Risultati per "${query}"` : "I tuoi album preferiti";
+            try {
+                const response = await fetch(`${API_URL}/search?q=${query}`);
+                const data = await response.json();
+                renderizzaCards(data.album);
+            } catch (e) { console.error(e); }
+        });
+
+        function renderizzaCards(albums) {
+            grid.innerHTML = (albums && albums.length > 0) ? '' : '<p class="text-gray-500 col-span-full">Nessun contenuto trovato.</p>';
+            albums.forEach(album => {
+                grid.innerHTML += `
+                    <div class="spotify-card p-4 rounded-xl bg-[#181818] cursor-pointer group shadow-lg" onclick="mostraDettaglioAlbum('${album.id}')">
+                        <div class="relative mb-4">
+                            <img src="${album.copertina_url}" onerror="this.src='https://placehold.co/400x400/282828/white?text=No+Cover'" class="rounded-lg shadow-2xl w-full aspect-square object-cover">
+                            <button class="absolute bottom-2 right-2 bg-[#1ed760] p-3 rounded-full shadow-2xl opacity-0 group-hover:opacity-100 transition duration-300">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5 fill-black"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+                        </div>
+                        <h3 class="font-bold truncate text-white mb-1 tracking-tight">${album.titolo}</h3>
+                        <p class="text-[10px] font-bold text-gray-500 uppercase tracking-[0.1em]">${album.generi.join(' • ')}</p>
+                    </div>`;
+            });
+        }
+
+        async function mostraDettaglioAlbum(albumId) {
+            try {
+                const response = await fetch(`${API_URL}/album/${albumId}`);
+                const album = await response.json();
+                const nomeArtista = album.artista;
+
+                document.getElementById('genre-buttons').style.display = 'none';
+                gridTitle.innerHTML = `<button onclick="caricaTutto()" class="text-gray-400 hover:text-white mb-4">← Torna indietro</button>`;
+
+                const braniHtml = album.brani && album.brani.length > 0
+                    ? album.brani.map((brano, i) => `
+                        <div class="grid grid-cols-[auto_1fr_auto] gap-4 px-6 py-4 hover:bg-white/5 cursor-pointer group items-center" 
+                             onclick="riproduciAnteprima('${brano.id}', '${brano.titolo.replace(/'/g, "\\'")}')">
+                            <span class="text-gray-400 w-6">${i + 1}</span>
+                            <div>
+                                <p class="font-medium text-white">${brano.titolo}</p>
+                                <p class="text-xs text-gray-500">${nomeArtista}</p>
+                            </div>
+                            <span class="text-gray-400 text-sm">${brano.durata_minuti}</span>
+                        </div>`).join('')
+                    : `<p class="text-gray-500 px-6 py-8 text-center">Nessun brano disponibile per questo album.</p>`;
+
+                grid.innerHTML = `
+                    <div class="col-span-full">
+                        <div class="flex flex-col md:flex-row gap-8 mb-10">
+                            <img src="${album.copertina_url}" class="w-64 h-64 rounded-lg shadow-2xl object-cover mx-auto md:mx-0">
+                            <div class="flex flex-col justify-end text-center md:text-left">
+                                <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">Album</p>
+                                <h1 class="text-5xl font-black mb-4 tracking-tight">${album.titolo}</h1>
+                                <p class="text-sm font-bold text-white">${nomeArtista} • ${album.anno} • ${album.brani.length} brani</p>
+                            </div>
+                        </div>
+                        <div class="bg-[#181818] rounded-xl overflow-hidden">
+                            <div class="grid grid-cols-[auto_1fr_auto] gap-4 px-6 py-3 border-b border-white/5 text-xs text-gray-400 font-bold uppercase tracking-wider">
+                                <span>#</span><span>Titolo</span><span>Durata</span>
+                            </div>
+                            ${braniHtml}
+                        </div>
+                    </div>`;
+            } catch (e) { console.error(e); }
+        }
+
+        async function riproduciAnteprima(branoId, titolo) {
+            fermaAnteprima();
+            document.getElementById('preview-title').textContent = titolo;
+            document.getElementById('preview-player').classList.remove('hidden');
+            try {
+                const response = await fetch(`${API_URL}/brani/${branoId}`);
+                const data = await response.json();
+                if (data.preview_url) {
+                    audioElement = new Audio(data.preview_url);
+                    audioElement.play();
+                    intervalloProgress = setInterval(() => {
+                        const perc = (audioElement.currentTime / 30) * 100;
+                        document.getElementById('preview-progress').style.width = `${perc}%`;
+                        document.getElementById('preview-time').textContent = `0:${Math.floor(audioElement.currentTime).toString().padStart(2, '0')}`;
+                        if (audioElement.currentTime >= 30) fermaAnteprima();
+                    }, 100);
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function fermaAnteprima() {
+            if (audioElement) { audioElement.pause(); audioElement = null; }
+            clearInterval(intervalloProgress);
+            document.getElementById('preview-player').classList.add('hidden');
+        }
+
+        window.onload = () => {
+            caricaTutto();
+            caricaGeneri();
+        };
+    </script>
+</body>
+
+</html>
